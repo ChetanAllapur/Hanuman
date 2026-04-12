@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "Reading": {
+      "title": "Sacred Text",
+      "description": "Devotional text content",
+      "type": "object",
+      "properties": {
+        "language": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["language", "content", "createdAt"]
+    },
+    "Music": {
+      "title": "Bhajan",
+      "description": "Audio devotional content",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "filePath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "audioUrl", "filePath", "createdAt", "createdBy"]
+    },
+    "Wallpaper": {
+      "title": "Wallpaper",
+      "description": "Image devotional content",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string" },
+        "filePath": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["imageUrl", "filePath", "title", "createdAt", "createdBy"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User metadata and roles",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "email": { "type": "string", "format": "email" }
+      }
+    }
+  },
+  "firestore": {
+    "/reading/{id}": {
+      "schema": "Reading",
+      "description": "Collection of sacred texts"
+    },
+    "/music/{id}": {
+      "schema": "Music",
+      "description": "Collection of bhajans"
+    },
+    "/wallpapers/{id}": {
+      "schema": "Wallpaper",
+      "description": "Collection of wallpapers"
+    },
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profiles and roles"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Hanuman Bhakti",
+    "slug": "hanuman-bhakti",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "hanumanbhakti",
+    "icon": "./assets/icon.png",
+    "assetBundlePatterns": ["**/*"],
+    "android": {
+      "package": "com.allap.hanumanbhakti",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#140804"
+      },
+      "permissions": ["READ_MEDIA_IMAGES", "WRITE_EXTERNAL_STORAGE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK"]
+    },
+    "plugins": [
+      "expo-web-browser",
+      "expo-document-picker",
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Hanuman Bhakti to save wallpapers to your gallery."
+        }
+      ]
+    ],
+    "extra": {
+      "projectName": "Hanuman Bhakti"
+    }
+  }
+}
