@@ -63,6 +63,24 @@ const formatTime = (secs) => {
   return `${min}:${sec.toString().padStart(2, "0")}`;
 };
 
+const getPlaybackErrorMessage = (error) => {
+  const message = error?.message || error?.serverResponse || "";
+
+  if (
+    String(error?.status_ || "").trim() === "412" ||
+    message.includes("Response code: 412") ||
+    message.includes("required service account")
+  ) {
+    return "These bhajans are currently blocked by Firebase Storage. Open Firebase Console > Storage and re-link the bucket service account, then reopen the app.";
+  }
+
+  if (message.includes("Could not load this track")) {
+    return message;
+  }
+
+  return "Could not load this track. Check your connection and try again.";
+};
+
 const ListenTab = () => {
   const { colors, shadows } = useTheme();
   const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
@@ -153,8 +171,26 @@ const ListenTab = () => {
     };
   }, [unloadSound]);
 
+  const getPlayableUri = useCallback(async (item) => {
+    if (item.filePath) {
+      try {
+        return await getDownloadURL(ref(storage, item.filePath));
+      } catch (error) {
+        if (!item.audioUrl) {
+          throw error;
+        }
+      }
+    }
+
+    if (!item.audioUrl) {
+      throw new Error("Could not load this track because it does not have a valid audio source.");
+    }
+
+    return item.audioUrl;
+  }, []);
+
   const loadAndPlay = async (index) => {
-    if (index < 0 || index >= items.length) return;
+    if (index < 0 || index >= items.length) return false;
     const item = items[index];
     await unloadSound();
     setPositionSec(0);
@@ -163,9 +199,10 @@ const ListenTab = () => {
     setCurrentIndex(index);
 
     try {
+      const uri = await getPlayableUri(item);
       const { sound } = await Audio.Sound.createAsync(
-        { uri: item.audioUrl },
-        { shouldPlay: true, progressUpdateIntervalMillis: 500 },
+        { uri },
+        { shouldPlay: false, progressUpdateIntervalMillis: 500 },
         (status) => {
           if (!status.isLoaded) return;
           setPositionSec((status.positionMillis ?? 0) / 1000);
@@ -178,10 +215,13 @@ const ListenTab = () => {
         }
       );
       soundRef.current = sound;
+      await sound.playAsync();
+      return true;
     } catch (e) {
       console.error("Audio load error:", e);
       setCurrentIndex(-1);
-      Alert.alert("Playback error", "Could not load this track. Check your connection and try again.");
+      Alert.alert("Playback error", getPlaybackErrorMessage(e));
+      return false;
     }
   };
 
@@ -191,13 +231,20 @@ const ListenTab = () => {
       setShowPlayer(true);
       return;
     }
-    await loadAndPlay(idx);
-    setShowPlayer(true);
+    const started = await loadAndPlay(idx);
+    if (started) {
+      setShowPlayer(true);
+    }
   };
 
   const handlePlayPause = async () => {
     const sound = soundRef.current;
-    if (!sound) return;
+    if (!sound) {
+      if (currentIndex >= 0) {
+        await loadAndPlay(currentIndex);
+      }
+      return;
+    }
     try {
       const status = await sound.getStatusAsync();
       if (!status.isLoaded) return;
@@ -264,7 +311,9 @@ const ListenTab = () => {
       const filePath = `music/${Date.now()}-${audioFile.name}`;
       const storageRef = ref(storage, filePath);
       const blob = await createUploadBlob(audioFile.uri);
-      const snapshot = await uploadBytes(storageRef, blob);
+      const snapshot = await uploadBytes(storageRef, blob, {
+        contentType: audioFile.mimeType || blob.type || "audio/mpeg",
+      });
       const audioUrl = await getDownloadURL(snapshot.ref);
       await addDoc(collection(db, "music"), {
         title: newTitle.trim(),

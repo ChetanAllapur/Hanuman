@@ -14,7 +14,7 @@ npm install
 
 ### 2. Start Metro for live updates
 ```bash
-npm run metro
+npm run start:metro
 ```
 
 If Metro behaves strangely after dependency or native changes, clear the cache once:

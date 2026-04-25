@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState , useMemo} from "react";
+import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react-native";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react-native";
 
 import {
   auth,
@@ -27,13 +27,16 @@ import { useTheme } from "../context/ThemeContext";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 
-GoogleSignin.configure({
-  webClientId: "935097367476-942up74fen1f6b0v5c9rlb5perkn3ppp.apps.googleusercontent.com",
-});
+const googleWebClientId =
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
 
-const hasGoogleConfig = Boolean(
-  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID
-);
+const hasGoogleConfig = Boolean(googleWebClientId);
+
+if (hasGoogleConfig) {
+  GoogleSignin.configure({
+    webClientId: googleWebClientId,
+  });
+}
 
 const formatAuthError = (error) => {
   const code = error?.code;

@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start --dev-client --port 8081 --localhost",
-    "metro": "expo start --dev-client --port 8081 --localhost",
+    "start:metro": "expo start --dev-client --port 8081 --localhost",
     "metro:clear": "expo start --dev-client --port 8081 --clear --localhost",
     "metro:lan": "expo start --dev-client --port 8081 --lan",
     "android": "cd android && gradlew installDebug",
@@ -21,6 +21,7 @@
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.1.2",
     "@react-native-google-signin/google-signin": "^16.1.2",
+    "@supabase/supabase-js": "^2.104.1",
     "expo": "~53.0.20",
     "expo-application": "~6.1.5",
     "expo-auth-session": "~6.2.0",

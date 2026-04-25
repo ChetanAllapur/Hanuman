@@ -22,7 +22,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocFromServer,
   getDocs,
   getFirestore,
   onSnapshot,
@@ -52,21 +51,10 @@ if (Platform.OS === "web") {
 
 export const auth = authInstance;
 export const storage = getStorage(app);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = firebaseConfig.firestoreDatabaseId
+  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+  : getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
-
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, "test", "connection"));
-    console.log("Firestore connected successfully");
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("the client is offline")) {
-      console.error("Please check your Firebase configuration. The client is offline.");
-    }
-  }
-}
-
-testConnection();
 
 export const signInWithGoogleCredential = (idToken) => {
   const credential = GoogleAuthProvider.credential(idToken);

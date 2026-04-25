@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState , useMemo} from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -17,7 +17,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { Book, Image as ImageIcon, LogOut, Music as MusicIcon, Settings, User, X , Sun, Moon} from "lucide-react-native";
+import { Book, Image as ImageIcon, LogOut, Music as MusicIcon, Moon, Settings, Sun, X } from "lucide-react-native";
 import { signOut } from "firebase/auth";
 
 import ReadingTab from "./components/ReadTab";
